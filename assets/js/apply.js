@@ -28,7 +28,7 @@
     newStore: { type: "single", q: "Start a new store", title: "Do you want to start a new store and onboard it with Arcline?", options: ["Yes", "No"] },
     revenue: { type: "single", q: "Monthly revenue", title: "What is your current monthly store revenue?", options: ["€0 – 5k", "€5 – 20k", "€20 – 50k", "€50 – 150k", "€150k+"] },
     niche: { type: "single", q: "Niche", title: "Which niche are you in?", options: ["Fashion & apparel", "Home & decor", "Beauty & skincare", "Jewelry & accessories", "Health & wellness", "Kids & baby", "Other"] },
-    platforms: { type: "single", q: "Ad platforms", title: "Which advertising platforms are you running?", options: ["Meta", "Google", "TikTok", "Meta + Google", "3 or more platforms", "None yet"] },
+    platforms: { type: "multi", q: "Ad platforms", title: "Which advertising platforms are you running?", sub: "Select all that apply.", none: "None yet", options: ["Pinterest", "Meta", "Google", "TikTok", "None yet"] },
     pinAcct: { type: "single", q: "Pinterest accounts", title: "Do you already have a Pinterest Business Account + Ad Account?", options: ["Yes, both", "Business account only", "Not yet"] },
     catalog: { type: "single", q: "Catalogue", title: "What is your Pinterest Catalogue status?", options: ["Connected & approved", "Connected, but has errors", "Not set up yet", "Not sure"] },
     budget: { type: "single", q: "Ad budget", title: "What is your monthly ad budget?", options: ["€1 – 4k", "€5 – 10k", "€10 – 20k", "€20k+"] },
@@ -37,7 +37,7 @@
   };
   var EMPTY = { first: "", last: "", company: "", email: "", country: "0", phone: "", store: "", newStore: "", url: "", revenue: "", niche: "", platforms: "", pinAcct: "", catalog: "", budget: "", ber: "", target: "", expect: "" };
 
-  var st = { step: 0, f: Object.assign({}, EMPTY), err: "", sent: false, busy: false, status: null, resend: "" };
+  var st = { step: 0, f: Object.assign({}, EMPTY), err: "", agree: false, sent: false, busy: false, status: null, resend: "" };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && saved.f) { st.step = saved.step || 0; st.f = Object.assign({}, EMPTY, saved.f); }
@@ -62,9 +62,11 @@
       if (f.phone.replace(/\D/g, "").length < 6) return "Please enter your WhatsApp number.";
     }
     if (s.type === "single" && !f[id]) return "Pick one option to continue.";
+    if (s.type === "multi" && !f[id]) return "Pick at least one option to continue.";
     if (id === "store" && f.store === "Yes" && f.url.trim().length < 4) return "Please add your store URL.";
     if (id === "roas" && (!f.ber.trim() || !f.target.trim())) return "Please add both numbers. A rough estimate is fine.";
     if (s.type === "text" && f[id].trim().length < 3) return "Tell us in a sentence or two.";
+    if (st.step >= route().length - 1 && !st.agree) return "Please agree to the minimum trial period and the Terms & Conditions to submit.";
     return "";
   }
   function answers() {
@@ -296,6 +298,18 @@
         } }, [el("span", { text: label }), el("i", { "aria-hidden": "true", text: on ? "✓" : "" })]));
       });
     }
+    if (s.type === "multi") {
+      var picked = f[id] ? f[id].split(", ") : [];
+      s.options.forEach(function (label) {
+        var on = picked.indexOf(label) >= 0;
+        fields.appendChild(el("button", { type: "button", class: "choice", "aria-pressed": String(on), onclick: function () {
+          var p = picked.filter(function (x) { return x !== label && x !== s.none && s.options.indexOf(x) >= 0; });
+          if (!on) p = label === s.none ? [label] : p.concat(label);
+          st.f[id] = s.options.filter(function (x) { return p.indexOf(x) >= 0; }).join(", "); st.err = "";
+          render(true);
+        } }, [el("span", { text: label }), el("i", { "aria-hidden": "true", text: on ? "✓" : "" })]));
+      });
+    }
     if (showUrl) fields.appendChild(el("label", { class: "flabel" }, [document.createTextNode("Your store URL *"), input("url", { type: "url", placeholder: "yourstore.com" })]));
     if (id === "roas") {
       fields.appendChild(el("div", { class: "frow" }, [
@@ -307,6 +321,14 @@
       fields.appendChild(el("textarea", { class: "inp", rows: "5", placeholder: s.ph, "aria-label": s.title, value: f[id], oninput: function (e) { st.f[id] = e.target.value; st.err = ""; save(); } }));
     }
     root.appendChild(fields);
+    if (last) {
+      var box = el("input", { type: "checkbox", onchange: function (e) { st.agree = e.target.checked; st.err = ""; var x = root.querySelector(".err"); if (x) x.remove(); } });
+      box.checked = !!st.agree;
+      root.appendChild(el("div", { class: "agree" }, [
+        el("p", { text: "Pinterest optimizes more slowly than other platforms, and results get consistent over the first 3 months. We care about your results and our reputation, so we work on a 3-month minimum per store." }),
+        el("label", {}, [box, el("span", {}, [document.createTextNode("I agree to the minimum trial period and the "), el("a", { href: "/terms/", target: "_blank", rel: "noopener", text: "Terms & Conditions" }), document.createTextNode(".")])])
+      ]));
+    }
     if (st.err) root.appendChild(el("div", { class: "err", role: "alert", text: st.err }));
 
     root.appendChild(el("div", { class: "form-nav" }, [
