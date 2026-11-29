@@ -23,7 +23,7 @@ The site is plain HTML, CSS and JavaScript. There is no build step: edit a file,
 
 ## Service
 
-**Media buying (done for you):** $285 every 30 days plus 8% of ad spend. No onboarding fee. The first payment is due when you activate your account.
+**Media buying (done for you):** $285 every 30 days plus 8% of ad spend. No onboarding fee. The first payment is due when you activate your account. Minimum commitment of 3 months.
 
 If pricing changes, update it in `index.html` (pricing card, FAQ, the meta description and the JSON-LD block in `<head>`) and `terms/index.html`.
 
