@@ -308,6 +308,9 @@ dialog.shot img { width: 100%; border-radius: 10px; }
 .legal .note { margin-top: 14px; font-family: var(--mono); }
 .legal h2 { margin: 40px 0 10px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
 .legal p { color: var(--muted); }
+.legal h3 { margin: 22px 0 6px; font-size: 16px; font-weight: 600; }
+.legal ul { margin: 10px 0 14px; padding-left: 20px; list-style: disc; color: var(--muted); }
+.legal li { margin: 4px 0; }
 .legal p a { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .legal-end { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--stroke); display: flex; flex-wrap: wrap; gap: 10px 28px; }
 
