@@ -141,3 +141,26 @@
     });
   }
 })();
+
+/* Case study video: click the thumbnail to play in place */
+(function () {
+  var b = document.querySelector(".video-frame[data-video]");
+  if (!b) return;
+  b.addEventListener("click", function () {
+    var url = b.getAttribute("data-video") || "", node;
+    if (!url || b.classList.contains("playing")) return;
+    var yt = url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/), vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/), gd = url.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+    if (yt || vm || gd) {
+      node = document.createElement("iframe");
+      node.src = yt ? "https://www.youtube-nocookie.com/embed/" + yt[1] + "?autoplay=1&rel=0" : vm ? "https://player.vimeo.com/video/" + vm[1] + "?autoplay=1" : "https://drive.google.com/file/d/" + gd[1] + "/preview";
+      node.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      node.allowFullscreen = true;
+      node.title = "Client case study video";
+    } else {
+      node = document.createElement("video");
+      node.src = url; node.controls = true; node.autoplay = true; node.playsInline = true;
+    }
+    b.classList.add("playing");
+    b.appendChild(node);
+  });
+})();
